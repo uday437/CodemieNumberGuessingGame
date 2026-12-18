@@ -1,0 +1,16 @@
+target/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+
+# CodeMie local configuration
+.codemie/
+
+# Environment files
+.env
+.env.*
+!.env.example
