@@ -23,12 +23,26 @@
             <h1>Number Guessing Game</h1>
 
             <p class="subtitle">
-                Guess the secret number between 1 and 100.
+                Guess the secret number within the active range.
             </p>
 
+            <label for="difficultySelect">
+                Difficulty
+            </label>
+
+            <select id="difficultySelect">
+                <option value="easy">Easy (1-50)</option>
+                <option value="medium" selected>Medium (1-100)</option>
+                <option value="hard">Hard (1-200)</option>
+            </select>
+
             <div class="number-range">
-                <span>1</span>
-                <span>100</span>
+                <span id="rangeMin">1</span>
+                <span id="rangeMax">100</span>
+            </div>
+
+            <div id="activeRange" class="active-range">
+                Active range: 1-100
             </div>
 
             <label for="guessInput">

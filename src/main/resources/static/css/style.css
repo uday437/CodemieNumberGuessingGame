@@ -145,3 +145,18 @@ button:disabled {
 .new-game-button:hover {
     background: #3d3d65;
 }
+
+select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.active-range {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
