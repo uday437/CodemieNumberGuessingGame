@@ -1,6 +1,7 @@
 
 package com.gaminghub.service;
 
+import com.gaminghub.model.Difficulty;
 import com.gaminghub.model.GameResult;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -10,6 +11,8 @@ public class GameService {
     private int targetNumber;
     private int attempts;
     private boolean gameOver;
+    private int minNumber;
+    private int maxNumber;
 
     public GameService() {
         startNewGame();
@@ -26,9 +29,10 @@ public class GameService {
             );
         }
 
-        if (number < 1 || number > 100) {
+        if (number < minNumber || number > maxNumber) {
             throw new IllegalArgumentException(
-                    "Enter a number between 1 and 100."
+                    "Enter a number between " + minNumber
+                            + " and " + maxNumber + "."
             );
         }
 
@@ -74,9 +78,16 @@ public class GameService {
     }
 
     public synchronized void startNewGame() {
+        startNewGame(Difficulty.MEDIUM);
+    }
+
+    public synchronized void startNewGame(Difficulty difficulty) {
+
+        minNumber = difficulty.min();
+        maxNumber = difficulty.max();
 
         targetNumber = ThreadLocalRandom.current()
-                .nextInt(1, 101);
+                .nextInt(minNumber, maxNumber + 1);
 
         attempts = 0;
         gameOver = false;
@@ -84,5 +95,13 @@ public class GameService {
 
     public synchronized int getAttempts() {
         return attempts;
+    }
+
+    public synchronized int getMinNumber() {
+        return minNumber;
+    }
+
+    public synchronized int getMaxNumber() {
+        return maxNumber;
     }
 }

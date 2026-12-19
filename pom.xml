@@ -18,6 +18,11 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
         <junit.version>5.10.2</junit.version>
+        <selenium.version>4.50.0</selenium.version>
+        <playwright.version>1.64.0</playwright.version>
+        <!-- Browser-based tests are tagged "ui" and skipped by default. -->
+        <test.groups></test.groups>
+        <test.excludedGroups>ui</test.excludedGroups>
     </properties>
 
     <dependencies>
@@ -25,6 +30,20 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -45,6 +64,10 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+                <configuration>
+                    <groups>${test.groups}</groups>
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
+                </configuration>
             </plugin>
 
             <plugin>
@@ -64,5 +87,16 @@
 
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn test -Pui-tests : runs only the browser-based tests. -->
+        <profile>
+            <id>ui-tests</id>
+            <properties>
+                <test.groups>ui</test.groups>
+                <test.excludedGroups></test.excludedGroups>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>

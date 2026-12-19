@@ -5,6 +5,20 @@ const newGameButton = document.getElementById("newGameButton");
 
 const message = document.getElementById("message");
 const attempts = document.getElementById("attempts");
+const difficultySelect = document.getElementById("difficultySelect");
+const activeRange = document.getElementById("activeRange");
+const rangeMin = document.getElementById("rangeMin");
+const rangeMax = document.getElementById("rangeMax");
+
+const RANGES = {
+    easy: { min: 1, max: 50 },
+    medium: { min: 1, max: 100 },
+    hard: { min: 1, max: 200 }
+};
+
+// Changes only after a successful New Game, not on dropdown change.
+let activeMin = 1;
+let activeMax = 100;
 let gameOver = false;
 
 async function submitGuess() {
@@ -33,8 +47,12 @@ async function submitGuess() {
         return;
     }
 
-    if (number < 1 || number > 100) {
-        showMessage("Enter a number between 1 and 100.", "error");
+    if (number < activeMin || number > activeMax) {
+        showMessage(
+            "Enter a number between " + activeMin
+                + " and " + activeMax + ".",
+            "error"
+        );
         return;
     }
 
@@ -94,15 +112,20 @@ async function startNewGame() {
 
     try {
 
-        const response = await fetch("/api/new-game", {
-            method: "POST"
-        });
+        const selected = difficultySelect.value;
+
+        const response = await fetch(
+            "/api/new-game?difficulty=" + encodeURIComponent(selected),
+            { method: "POST" }
+        );
 
         if (!response.ok) {
             throw new Error("Unable to start a new game.");
         }
 
         const result = await response.json();
+
+        applyRange(RANGES[selected]);
 
         attempts.textContent = "0";
         guessInput.value = "";
@@ -122,6 +145,19 @@ async function startNewGame() {
             "error"
         );
     }
+}
+
+function applyRange(range) {
+
+    activeMin = range.min;
+    activeMax = range.max;
+
+    rangeMin.textContent = range.min;
+    rangeMax.textContent = range.max;
+    guessInput.min = range.min;
+    guessInput.max = range.max;
+    activeRange.textContent =
+        "Active range: " + range.min + "-" + range.max;
 }
 
 function showMessage(text, type) {

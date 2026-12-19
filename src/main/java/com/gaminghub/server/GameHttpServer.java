@@ -10,12 +10,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class GameHttpServer {
 
     private final int port;
     private HttpServer server;
+    private ExecutorService executor;
 
     public GameHttpServer(int port) {
         this.port = port;
@@ -37,11 +39,21 @@ public class GameHttpServer {
 
         server.createContext("/", this::serveStaticFiles);
 
-        server.setExecutor(
-                Executors.newFixedThreadPool(5)
-        );
+        executor = Executors.newFixedThreadPool(5);
+        server.setExecutor(executor);
 
         server.start();
+    }
+
+    public void stop() {
+
+        if (server != null) {
+            server.stop(0);
+        }
+
+        if (executor != null) {
+            executor.shutdownNow();
+        }
     }
 
     private void serveStaticFiles(HttpExchange exchange)

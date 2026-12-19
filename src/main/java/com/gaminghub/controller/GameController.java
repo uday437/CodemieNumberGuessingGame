@@ -1,6 +1,7 @@
 
 package com.gaminghub.controller;
 
+import com.gaminghub.model.Difficulty;
 import com.gaminghub.model.GameResult;
 import com.gaminghub.service.GameService;
 
@@ -8,6 +9,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 public class GameController implements HttpHandler {
@@ -91,11 +93,46 @@ public class GameController implements HttpHandler {
     private void handleNewGame(HttpExchange exchange)
             throws IOException {
 
-        gameService.startNewGame();
+        // Validate before touching game state so an invalid
+        // difficulty never resets the current game.
+        Difficulty difficulty = parseDifficulty(
+                exchange.getRequestURI().getRawQuery()
+        );
+
+        gameService.startNewGame(difficulty);
 
         sendResponse(exchange, 200,
                 "{\"message\":\"New game started!\","
                         + "\"attempts\":0}");
+    }
+
+    /**
+     * Missing "difficulty" parameter defaults to MEDIUM. A present but
+     * empty or unknown value is rejected.
+     */
+    private Difficulty parseDifficulty(String rawQuery) {
+
+        if (rawQuery == null) {
+            return Difficulty.MEDIUM;
+        }
+
+        for (String pair : rawQuery.split("&")) {
+
+            int separator = pair.indexOf('=');
+            String key = separator < 0 ? pair : pair.substring(0, separator);
+
+            if ("difficulty".equals(key)) {
+                String value = separator < 0
+                        ? ""
+                        : URLDecoder.decode(
+                                pair.substring(separator + 1),
+                                StandardCharsets.UTF_8);
+
+                return Difficulty.parse(value);
+            }
+        }
+
+        return Difficulty.MEDIUM;
     }
 
     private void sendResponse(
